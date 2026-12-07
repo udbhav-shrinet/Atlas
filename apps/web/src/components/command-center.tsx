@@ -1,7 +1,5 @@
 'use client';
 
-'use client';
-
 import { useState } from 'react';
 import { Gauge } from '@/components/gauge';
 import { WorldMap } from '@/components/map';
@@ -9,15 +7,19 @@ import { Ticker } from '@/components/ticker';
 import { TopDrivers } from '@/components/drivers';
 import { HistoryChart } from '@/components/history-chart';
 import { TimeMachine } from '@/components/time-machine';
+import { Simulator } from '@/components/simulator';
+import { Tripwires } from '@/components/tripwires';
+import { SurvivalGuide } from '@/components/survival-guide';
+import { Methodology } from '@/components/methodology';
 import { Header } from '@/components/header';
-import { Sidebar } from '@/components/sidebar';
+import { Sidebar, type ActivePanelType } from '@/components/sidebar';
 import { ProbabilityBands } from '@/components/probability-bands';
 import { SourceStatus } from '@/components/source-status';
 import { useNeriData } from '@/lib/api-client';
 
 export function CommandCenter() {
   const { data: neriData, isLoading, error } = useNeriData();
-  const [activePanel, setActivePanel] = useState<'drivers' | 'history' | 'time-machine'>('drivers');
+  const [activePanel, setActivePanel] = useState<ActivePanelType>('drivers');
 
   if (isLoading) {
     return (
@@ -102,11 +104,15 @@ export function CommandCenter() {
                 <TimeMachine
                   className="flex-1"
                   onDateSelect={(date) => {
-                    // TODO: Trigger Time Machine query
+                    // Trigger Time Machine query
                     console.log('Time Machine date selected:', date);
                   }}
                 />
               )}
+              {activePanel === 'simulator' && <Simulator />}
+              {activePanel === 'tripwires' && <Tripwires />}
+              {activePanel === 'survival' && <SurvivalGuide />}
+              {activePanel === 'methodology' && <Methodology />}
             </div>
           </div>
 

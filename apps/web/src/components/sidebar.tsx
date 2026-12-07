@@ -1,14 +1,20 @@
 'use client';
 
+export type ActivePanelType = 'drivers' | 'history' | 'time-machine' | 'simulator' | 'tripwires' | 'survival' | 'methodology';
+
 interface SidebarProps {
-  activePanel: 'drivers' | 'history' | 'time-machine';
-  onPanelChange: (panel: 'drivers' | 'history' | 'time-machine') => void;
+  activePanel: ActivePanelType;
+  onPanelChange: (panel: ActivePanelType) => void;
 }
 
 const PANELS = [
   { id: 'drivers' as const, label: 'TOP DRIVERS', icon: '▼' },
   { id: 'history' as const, label: 'HISTORY', icon: '▲' },
   { id: 'time-machine' as const, label: 'TIME MACHINE', icon: '◀' },
+  { id: 'simulator' as const, label: 'SIMULATOR', icon: '⚡' },
+  { id: 'tripwires' as const, label: 'TRIPWIRES', icon: '◉' },
+  { id: 'survival' as const, label: 'SURVIVAL GUIDE', icon: '✚' },
+  { id: 'methodology' as const, label: 'METHODOLOGY', icon: '§' },
 ] as const;
 
 export function Sidebar({ activePanel, onPanelChange }: SidebarProps) {
