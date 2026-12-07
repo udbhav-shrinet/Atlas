@@ -1,0 +1,89 @@
+version: '3.8'
+
+services:
+  # FastAPI Backend
+  api:
+    build:
+      context: ./apps/api
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - ENVIRONMENT=development
+      - DATABASE_URL=sqlite:///./data/features.db
+      - RAW_ZONE_DB=sqlite:///./data/raw_zone.db
+      - GOOGLE_DRIVE_CREDENTIALS_PATH=/secrets/gdrive-credentials.json
+      - GOOGLE_SHEETS_ID=${GOOGLE_SHEETS_ID:-}
+      - FRED_API_KEY=${FRED_API_KEY:-}
+      - GDELT_BASE_URL=https://gdelt-open-data.s3.amazonaws.com
+      - PREFECT_API_URL=http://prefect:4200/api
+      - OLLAMA_BASE_URL=http://ollama:11434
+      - LOG_LEVEL=DEBUG
+    volumes:
+      - ./apps/api:/app
+      - ./data:/app/data
+      - ./sources:/app/sources:ro
+      - ./config:/app/config:ro
+    depends_on:
+      - prefect
+      - ollama
+    restart: unless-stopped
+
+  # Next.js Frontend
+  web:
+    build:
+      context: ./apps/web
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8000
+      - NEXT_PUBLIC_WS_URL=ws://localhost:8000
+      - NODE_ENV=development
+    volumes:
+      - ./apps/web:/app
+      - /app/node_modules
+      - /app/.next
+    depends_on:
+      - api
+    restart: unless-stopped
+
+  # Prefect OSS (self-hosted orchestration)
+  prefect:
+    image: prefecthq/prefect:3-python3.11
+    ports:
+      - "4200:4200"
+    command: prefect server start --host 0.0.0.0 --port 4200
+    environment:
+      - PREFECT_API_URL=http://localhost:4200/api
+      - PREFECT_SERVER_DATABASE_CONNECTION_URL=sqlite+aiosqlite:///./prefect.db
+    volumes:
+      - ./data/prefect:/opt/prefect
+      - ./packages/ingest:/opt/prefect/flows
+    restart: unless-stopped
+
+  # Local LLM (Ollama)
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
+    volumes:
+      - ./data/ollama:/root/.ollama
+    environment:
+      - OLLAMA_MODELS=llama3.2:3b,nomic-embed-text
+    restart: unless-stopped
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+volumes:
+  prefect-data:
+  ollama-data:
+
+networks:
+  default:
+    name: defcon-atlas-network

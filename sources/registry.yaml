@@ -1,0 +1,782 @@
+# DEFCON ATLAS — Source Registry
+# Version: 0.1.0
+# Last Updated: 2024-01-15
+# Status: ACTIVE sources only for Phase 0 MVP
+# Non-commercial mode: sources marked commercial_use: false or unknown are enabled
+# Commercial mode: CI gate will block sources with commercial_use: false
+
+sources:
+  # NEWS AND EVENTS — P0
+  - id: gdelt_events
+    name: "GDELT 2.0 Events"
+    category: "news_events"
+    tier: "P0"
+    access_method: "http_csv"
+    auth: "none"
+    rate_limit: "1 request per 15 min (daily file)"
+    cost_usd_month: 0
+    license: "CC BY 4.0 / GDELT Terms of Use"
+    commercial_use: true
+    attribution_required: true
+    update_cadence: "daily (15 min lag)"
+    reliability_score: 0.85
+    state_media_flag: false
+    indicators_fed: ["nuclear_rhetoric", "direct_clash", "proxy_war", "mobilization"]
+    last_verified: "2024-01-15"
+    status: "ACTIVE"
+    config:
+      base_url: "https://gdelt-open-data.s3.amazonaws.com"
+      file_pattern: "v2/events/{YYYYMMDD}.export.CSV.zip"
+      schema: "GDELT_EVENT_CODEBOOK"
+
+  - id: bbc_rss
+    name: "BBC World News RSS"
+    category: "news_events"
+    tier: "P0"
+    access_method: "rss"
+    auth: "none"
+    rate_limit: "respectful polling (15 min)"
+    cost_usd_month: 0
+    license: "BBC Terms of Use (non-commercial)"
+    commercial_use: false
+    attribution_required: true
+    update_cadence: "continuous"
+    reliability_score: 0.9
+    state_media_flag: false
+    indicators_fed: ["nuclear_rhetoric", "doctrine_change", "direct_clash", "proxy_war"]
+    last_verified: "2024-01-15"
+    status: "ACTIVE"
+    config:
+      feed_url: "http://feeds.bbci.co.uk/news/world/rss.xml"
+
+  - id: aljazeera_rss
+    name: "Al Jazeera English RSS"
+    category: "news_events"
+    tier: "P0"
+    access_method: "rss"
+    auth: "none"
+    rate_limit: "respectful polling (15 min)"
+    cost_usd_month: 0
+    license: "Al Jazeera Terms of Use"
+    commercial_use: false
+    attribution_required: true
+    update_cadence: "continuous"
+    reliability_score: 0.85
+    state_media_flag: true
+    indicators_fed: ["nuclear_rhetoric", "doctrine_change", "direct_clash", "proxy_war"]
+    last_verified: "2024-01-15"
+    status: "ACTIVE"
+    config:
+      feed_url: "https://www.aljazeera.com/xml/rss/all.xml"
+
+  - id: dw_rss
+    name: "Deutsche Welle RSS"
+    category: "news_events"
+    tier: "P0"
+    access_method: "rss"
+    auth: "none"
+    rate_limit: "respectful polling (15 min)"
+    cost_usd_month: 0
+    license: "DW Terms of Use"
+    commercial_use: false
+    attribution_required: true
+    update_cadence: "continuous"
+    reliability_score: 0.9
+    state_media_flag: true
+    indicators_fed: ["nuclear_rhetoric", "doctrine_change", "direct_clash", "proxy_war"]
+    last_verified: "2024-01-15"
+    status: "ACTIVE"
+    config:
+      feed_url: "https://rss.dw.com/rdf/rss-en-all"
+
+  # NUCLEAR, ARMS CONTROL — P0
+  - id: iaea_rss
+    name: "IAEA News RSS"
+    category: "nuclear_arms_control"
+    tier: "P0"
+    access_method: "rss"
+    auth: "none"
+    rate_limit: "respectful polling (30 min)"
+    cost_usd_month: 0
+    license: "IAEA Copyright Policy"
+    commercial_use: false
+    attribution_required: true
+    update_cadence: "continuous"
+    reliability_score: 0.95
+    state_media_flag: false
+    indicators_fed: ["nuclear_rhetoric", "treaty_status", "doctrine_change"]
+    last_verified: "2024-01-15"
+    status: "ACTIVE"
+    config:
+      feed_url: "https://www.iaea.org/rss.xml"
+
+  # CYBER — P0
+  - id: cisa_kev
+    name: "CISA Known Exploited Vulnerabilities"
+    category: "cyber"
+    tier: "P0"
+    access_method: "http_json"
+    auth: "none"
+    rate_limit: "no strict limit"
+    cost_usd_month: 0
+    license: "Public Domain (US Government)"
+    commercial_use: true
+    attribution_required: true
+    update_cadence: "continuous (updated frequently)"
+    reliability_score: 0.98
+    state_media_flag: false
+    indicators_fed: ["cyber_ci"]
+    last_verified: "2024-01-15"
+    status: "ACTIVE"
+    config:
+      feed_url: "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
+
+  # ECONOMICS AND SANCTIONS — P0
+  - id: fred
+    name: "FRED Economic Data"
+    category: "economics_sanctions"
+    tier: "P0"
+    access_method: "api"
+    auth: "api_key"
+    rate_limit: "120 requests/minute"
+    cost_usd_month: 0
+    license: "FRED Terms of Use"
+    commercial_use: "unknown"
+    attribution_required: true
+    update_cadence: "per series schedule"
+    reliability_score: 0.99
+    state_media_flag: false
+    indicators_fed: ["sanctions_intensity", "economic_stress"]
+    last_verified: "2024-01-15"
+    status: "ACTIVE"
+    config:
+      base_url: "https://api.stlouisfed.org/fred"
+      series_ids: ["VIXCLS", "GOLDAMGBD228NLBM", "DGS10"]
+      # VIXCLS = VIX Close, GOLDAMGBD228NLBM = Gold Price, DGS10 = 10-Year Treasury
+
+  # NEWS AND EVENTS — P1 (Phase 1+)
+  - id: guardian_open
+    name: "Guardian Open Platform"
+    category: "news_events"
+    tier: "P1"
+    access_method: "api"
+    auth: "api_key"
+    rate_limit: "12 requests/second, 5000/day"
+    cost_usd_month: 0
+    license: "Guardian Open Platform Terms"
+    commercial_use: false
+    attribution_required: true
+    update_cadence: "continuous"
+    reliability_score: 0.9
+    state_media_flag: false
+    indicators_fed: ["nuclear_rhetoric", "doctrine_change", "proxy_war"]
+    last_verified: "2024-01-15"
+    status: "BLOCKED"
+    reason: "Phase 1+"
+
+  - id: nyt_archive
+    name: "NYT Article Search API"
+    category: "news_events"
+    tier: "P1"
+    access_method: "api"
+    auth: "api_key"
+    rate_limit: "10 requests/second, 4000/day"
+    cost_usd_month: 0
+    license: "NYT Developer Terms"
+    commercial_use: false
+    attribution_required: true
+    update_cadence: "historical archive"
+    reliability_score: 0.95
+    state_media_flag: false
+    indicators_fed: ["nuclear_rhetoric", "doctrine_change"]
+    last_verified: "2024-01-15"
+    status: "BLOCKED"
+    reason: "Phase 1+"
+
+  - id: reliefweb
+    name: "ReliefWeb API"
+    category: "news_events"
+    tier: "P1"
+    access_method: "api"
+    auth: "none"
+    rate_limit: "respectful"
+    cost_usd_month: 0
+    license: "ReliefWeb Terms"
+    commercial_use: false
+    attribution_required: true
+    update_cadence: "continuous"
+    reliability_score: 0.85
+    state_media_flag: false
+    indicators_fed: ["proxy_war", "mobilization"]
+    last_verified: "2024-01-15"
+    status: "BLOCKED"
+    reason: "Phase 1+"
+
+  - id: google_factcheck
+    name: "Google Fact Check Tools API"
+    category: "news_events"
+    tier: "P1"
+    access_method: "api"
+    auth: "api_key"
+    rate_limit: "10,000/day"
+    cost_usd_month: 0
+    license: "Google API Terms"
+    commercial_use: false
+    attribution_required: true
+    update_cadence: "continuous"
+    reliability_score: 0.8
+    state_media_flag: false
+    indicators_fed: ["information_environment_distortion"]
+    last_verified: "2024-01-15"
+    status: "BLOCKED"
+    reason: "Phase 1+"
+
+  # CONFLICT AND SECURITY — P0/P1
+  - id: acled
+    name: "ACLED Conflict Data"
+    category: "conflict_security"
+    tier: "P0"
+    access_method: "api_oauth"
+    auth: "oauth_token"
+    rate_limit: "per license"
+    cost_usd_month: "commercial license required"
+    license: "ACLED License (commercial)"
+    commercial_use: false
+    attribution_required: true
+    update_cadence: "weekly"
+    reliability_score: 0.9
+    state_media_flag: false
+    indicators_fed: ["direct_clash", "proxy_war", "mobilization"]
+    last_verified: "2024-01-15"
+    status: "BLOCKED"
+    reason: "Commercial license needed"
+
+  - id: ucdp
+    name: "UCDP Georeferenced Event Dataset"
+    category: "conflict_security"
+    tier: "P0"
+    access_method: "api_download"
+    auth: "token_if_required"
+    rate_limit: "generous"
+    cost_usd_month: 0
+    license: "UCDP Citation Policy"
+    commercial_use: unknown
+    attribution_required: true
+    update_cadence: "annual"
+    reliability_score: 0.95
+    state_media_flag: false
+    indicators_fed: ["direct_clash", "proxy_war"]
+    last_verified: "2024-01-15"
+    status: "BLOCKED"
+    reason: "Phase 1+"
+
+  - id: nasa_firms
+    name: "NASA FIRMS Fire Data"
+    category: "conflict_security"
+    tier: "P1"
+    access_method: "api"
+    auth: "api_key"
+    rate_limit: "generous"
+    cost_usd_month: 0
+    license: "NASA Open Data Policy"
+    commercial_use: true
+    attribution_required: true
+    update_cadence: "near real-time"
+    reliability_score: 0.9
+    state_media_flag: false
+    indicators_fed: ["proxy_war", "attacks_near_nuclear_facilities"]
+    last_verified: "2024-01-15"
+    status: "BLOCKED"
+    reason: "Phase 1+"
+
+  - id: ngava_notam
+    name: "NGA NAVAREA & FAA NOTAM"
+    category: "conflict_security"
+    tier: "P1"
+    access_method: "api_rss"
+    auth: "none"
+    rate_limit: "respectful"
+    cost_usd_month: 0
+    license: "US Government / ICAO"
+    commercial_use: true
+    attribution_required: true
+    update_cadence: "continuous"
+    reliability_score: 0.85
+    state_media_flag: false
+    indicators_fed: ["missile_test"]
+    last_verified: "2024-01-15"
+    status: "BLOCKED"
+    reason: "Phase 1+"
+
+  # NUCLEAR, ARMS CONTROL — P1
+  - id: unoda_treaties
+    name: "UNODA Treaty Collection"
+    category: "nuclear_arms_control"
+    tier: "P1"
+    access_method: "web_scrape"
+    auth: "none"
+    rate_limit: "respectful"
+    cost_usd_month: 0
+    license: "UN Copyright"
+    commercial_use: false
+    attribution_required: true
+    update_cadence: "on change"
+    reliability_score: 0.95
+    state_media_flag: false
+    indicators_fed: ["treaty_status"]
+    last_verified: "2024-01-15"
+    status: "BLOCKED"
+    reason: "Phase 1+"
+
+  - id: arms_control_assoc
+    name: "Arms Control Association"
+    category: "nuclear_arms_control"
+    tier: "P1"
+    access_method: "rss_web"
+    auth: "none"
+    rate_limit: "respectful"
+    cost_usd_month: 0
+    license: "ACA Terms"
+    commercial_use: false
+    attribution_required: true
+    update_cadence: "continuous"
+    reliability_score: 0.9
+    state_media_flag: false
+    indicators_fed: ["treaty_status", "doctrine_change"]
+    last_verified: "2024-01-15"
+    status: "BLOCKED"
+    reason: "Phase 1+"
+
+  - id: usgs_earthquake
+    name: "USGS Earthquake API"
+    category: "nuclear_arms_control"
+    tier: "P1"
+    access_method: "api"
+    auth: "none"
+    rate_limit: "generous"
+    cost_usd_month: 0
+    license: "Public Domain (US Government)"
+    commercial_use: true
+    attribution_required: true
+    update_cadence: "real-time"
+    reliability_score: 0.99
+    state_media_flag: false
+    indicators_fed: ["missile_test"]
+    last_verified: "2024-01-15"
+    status: "BLOCKED"
+    reason: "Phase 1+"
+
+  - id: eurdep
+    name: "EURDEP Radiation Data"
+    category: "nuclear_arms_control"
+    tier: "P1"
+    access_method: "api"
+    auth: "registration"
+    rate_limit: "per agreement"
+    cost_usd_month: 0
+    license: "EURDEP Terms"
+    commercial_use: false
+    attribution_required: true
+    update_cadence: "hourly"
+    reliability_score: 0.95
+    state_media_flag: false
+    indicators_fed: ["attacks_near_nuclear_facilities"]
+    last_verified: "2024-01-15"
+    status: "BLOCKED"
+    reason: "Phase 1+"
+
+  - id: epa_radnet
+    name: "EPA RadNet"
+    category: "nuclear_arms_control"
+    tier: "P1"
+    access_method: "api"
+    auth: "none"
+    rate_limit: "generous"
+    cost_usd_month: 0
+    license: "Public Domain (US Government)"
+    commercial_use: true
+    attribution_required: true
+    update_cadence: "hourly"
+    reliability_score: 0.95
+    state_media_flag: false
+    indicators_fed: ["attacks_near_nuclear_facilities"]
+    last_verified: "2024-01-15"
+    status: "BLOCKED"
+    reason: "Phase 1+"
+
+  - id: safecast
+    name: "Safecast Radiation Data"
+    category: "nuclear_arms_control"
+    tier: "P1"
+    access_method: "api"
+    auth: "none"
+    rate_limit: "generous"
+    cost_usd_month: 0
+    license: "CC0"
+    commercial_use: true
+    attribution_required: false
+    update_cadence: "continuous"
+    reliability_score: 0.9
+    state_media_flag: false
+    indicators_fed: ["attacks_near_nuclear_facilities"]
+    last_verified: "2024-01-15"
+    status: "BLOCKED"
+    reason: "Phase 1+"
+
+  # CYBER — P1
+  - id: nvd_cve
+    name: "NVD CVE API"
+    category: "cyber"
+    tier: "P1"
+    access_method: "api"
+    auth: "api_key_optional"
+    rate_limit: "50 requests/30 sec"
+    cost_usd_month: 0
+    license: "Public Domain (US Government)"
+    commercial_use: true
+    attribution_required: true
+    update_cadence: "continuous"
+    reliability_score: 0.95
+    state_media_flag: false
+    indicators_fed: ["cyber_ci"]
+    last_verified: "2024-01-15"
+    status: "BLOCKED"
+    reason: "Phase 1+"
+
+  - id: mitre_attack
+    name: "MITRE ATT&CK STIX"
+    category: "cyber"
+    tier: "P1"
+    access_method: "download"
+    auth: "none"
+    rate_limit: "N/A"
+    cost_usd_month: 0
+    license: "MITRE Terms"
+    commercial_use: true
+    attribution_required: true
+    update_cadence: "bi-annual"
+    reliability_score: 0.95
+    state_media_flag: false
+    indicators_fed: ["cyber_ci"]
+    last_verified: "2024-01-15"
+    status: "BLOCKED"
+    reason: "Phase 1+"
+
+  - id: ioda
+    name: "IODA Internet Outage Detection"
+    category: "cyber"
+    tier: "P1"
+    access_method: "api"
+    auth: "none"
+    rate_limit: "generous"
+    cost_usd_month: 0
+    license: "IODA Terms"
+    commercial_use: false
+    attribution_required: true
+    update_cadence: "continuous"
+    reliability_score: 0.85
+    state_media_flag: false
+    indicators_fed: ["cyber_ci"]
+    last_verified: "2024-01-15"
+    status: "BLOCKED"
+    reason: "Phase 1+"
+
+  # RESOURCES, FOOD, ENERGY, CLIMATE — P0/P1
+  - id: eia
+    name: "EIA Energy Data"
+    category: "resources_energy_climate"
+    tier: "P0"
+    access_method: "api"
+    auth: "api_key"
+    rate_limit: "generous"
+    cost_usd_month: 0
+    license: "EIA Terms"
+    commercial_use: true
+    attribution_required: true
+    update_cadence: "per series"
+    reliability_score: 0.99
+    state_media_flag: false
+    indicators_fed: ["resource_shocks", "economic_stress"]
+    last_verified: "2024-01-15"
+    status: "BLOCKED"
+    reason: "Phase 1+"
+
+  - id: imf_portwatch
+    name: "IMF PortWatch"
+    category: "resources_energy_climate"
+    tier: "P0"
+    access_method: "api_web"
+    auth: "none"
+    rate_limit: "generous"
+    cost_usd_month: 0
+    license: "IMF Terms"
+    commercial_use: "unknown"
+    attribution_required: true
+    update_cadence: "daily"
+    reliability_score: 0.9
+    state_media_flag: false
+    indicators_fed: ["resource_shocks"]
+    last_verified: "2024-01-15"
+    status: "BLOCKED"
+    reason: "Phase 1+"
+
+  - id: fao_fpi
+    name: "FAO Food Price Index"
+    category: "resources_energy_climate"
+    tier: "P0"
+    access_method: "api_csv"
+    auth: "none"
+    rate_limit: "generous"
+    cost_usd_month: 0
+    license: "FAO Terms"
+    commercial_use: false
+    attribution_required: true
+    update_cadence: "monthly"
+    reliability_score: 0.95
+    state_media_flag: false
+    indicators_fed: ["resource_shocks"]
+    last_verified: "2024-01-15"
+    status: "BLOCKED"
+    reason: "Phase 1+"
+
+  # ECONOMICS AND SANCTIONS — P1
+  - id: ofac_sdn
+    name: "OFAC SDN & Consolidated Lists"
+    category: "economics_sanctions"
+    tier: "P0"
+    access_method: "download_xml"
+    auth: "none"
+    rate_limit: "daily"
+    cost_usd_month: 0
+    license: "Public Domain (US Government)"
+    commercial_use: true
+    attribution_required: true
+    update_cadence: "frequent"
+    reliability_score: 0.99
+    state_media_flag: false
+    indicators_fed: ["sanctions_intensity"]
+    last_verified: "2024-01-15"
+    status: "BLOCKED"
+    reason: "Phase 1+"
+
+  - id: eu_sanctions
+    name: "EU Sanctions Map"
+    category: "economics_sanctions"
+    tier: "P0"
+    access_method: "api"
+    auth: "none"
+    rate_limit: "generous"
+    cost_usd_month: 0
+    license: "EU Open Data"
+    commercial_use: true
+    attribution_required: true
+    update_cadence: "continuous"
+    reliability_score: 0.95
+    state_media_flag: false
+    indicators_fed: ["sanctions_intensity"]
+    last_verified: "2024-01-15"
+    status: "BLOCKED"
+    reason: "Phase 1+"
+
+  - id: uk_ofsi
+    name: "UK OFSI Consolidated List"
+    category: "economics_sanctions"
+    tier: "P0"
+    access_method: "download"
+    auth: "none"
+    rate_limit: "daily"
+    cost_usd_month: 0
+    license: "UK OGL"
+    commercial_use: true
+    attribution_required: true
+    update_cadence: "frequent"
+    reliability_score: 0.95
+    state_media_flag: false
+    indicators_fed: ["sanctions_intensity"]
+    last_verified: "2024-01-15"
+    status: "BLOCKED"
+    reason: "Phase 1+"
+
+  - id: un_sc_sanctions
+    name: "UN Security Council Sanctions"
+    category: "economics_sanctions"
+    tier: "P0"
+    access_method: "web"
+    auth: "none"
+    rate_limit: "respectful"
+    cost_usd_month: 0
+    license: "UN Terms"
+    commercial_use: false
+    attribution_required: true
+    update_cadence: "on change"
+    reliability_score: 0.95
+    state_media_flag: false
+    indicators_fed: ["sanctions_intensity"]
+    last_verified: "2024-01-15"
+    status: "BLOCKED"
+    reason: "Phase 1+"
+
+  - id: world_bank
+    name: "World Bank Data"
+    category: "economics_sanctions"
+    tier: "P0"
+    access_method: "api"
+    auth: "none"
+    rate_limit: "generous"
+    cost_usd_month: 0
+    license: "World Bank Terms"
+    commercial_use: true
+    attribution_required: true
+    update_cadence: "per indicator"
+    reliability_score: 0.99
+    state_media_flag: false
+    indicators_fed: ["economic_stress"]
+    last_verified: "2024-01-15"
+    status: "BLOCKED"
+    reason: "Phase 1+"
+
+  # SOCIAL SIGNALS — P0
+  - id: wikipedia_pageviews
+    name: "Wikipedia Pageviews"
+    category: "social_signals"
+    tier: "P0"
+    access_method: "api"
+    auth: "none"
+    rate_limit: "100 requests/second"
+    cost_usd_month: 0
+    license: "CC BY-SA 3.0"
+    commercial_use: true
+    attribution_required: true
+    update_cadence: "hourly"
+    reliability_score: 0.8
+    state_media_flag: false
+    indicators_fed: ["information_environment_distortion"]
+    last_verified: "2024-01-15"
+    status: "BLOCKED"
+    reason: "Phase 1+"
+
+  - id: youtube_data
+    name: "YouTube Data API v3"
+    category: "social_signals"
+    tier: "P0"
+    access_method: "api"
+    auth: "api_key"
+    rate_limit: "10,000 units/day"
+    cost_usd_month: 0
+    license: "YouTube API Terms"
+    commercial_use: false
+    attribution_required: true
+    update_cadence: "continuous"
+    reliability_score: 0.75
+    state_media_flag: false
+    indicators_fed: ["information_environment_distortion"]
+    last_verified: "2024-01-15"
+    status: "BLOCKED"
+    reason: "Phase 1+"
+
+  # FORECAST BENCHMARKS — P0/P1
+  - id: metaculus
+    name: "Metaculus Predictions"
+    category: "forecast_benchmarks"
+    tier: "P0"
+    access_method: "api"
+    auth: "api_key"
+    rate_limit: "generous"
+    cost_usd_month: 0
+    license: "Metaculus Terms"
+    commercial_use: false
+    attribution_required: true
+    update_cadence: "continuous"
+    reliability_score: 0.85
+    state_media_flag: false
+    indicators_fed: ["probability_benchmarks"]
+    last_verified: "2024-01-15"
+    status: "BLOCKED"
+    reason: "Phase 1+"
+
+  - id: polymarket
+    name: "Polymarket"
+    category: "forecast_benchmarks"
+    tier: "P1"
+    access_method: "api_graphql"
+    auth: "none"
+    rate_limit: "generous"
+    cost_usd_month: 0
+    license: "Polymarket Terms"
+    commercial_use: "unknown"
+    attribution_required: true
+    update_cadence: "continuous"
+    reliability_score: 0.8
+    state_media_flag: false
+    indicators_fed: ["probability_benchmarks"]
+    last_verified: "2024-01-15"
+    status: "BLOCKED"
+    reason: "Phase 1+"
+
+  # HISTORICAL ANALOGUE SOURCES — P1 (for Historical Crisis Feature Table)
+  - id: cow_mid
+    name: "Correlates of War - Militarized Interstate Disputes"
+    category: "historical_analogues"
+    tier: "P1"
+    access_method: "download"
+    auth: "registration"
+    rate_limit: "N/A"
+    cost_usd_month: 0
+    license: "COW Terms"
+    commercial_use: false
+    attribution_required: true
+    update_cadence: "versioned releases"
+    reliability_score: 0.95
+    state_media_flag: false
+    indicators_fed: ["historical_crisis_features"]
+    last_verified: "2024-01-15"
+    status: "BLOCKED"
+    reason: "Phase 1+"
+
+  - id: icb
+    name: "International Crisis Behavior"
+    category: "historical_analogues"
+    tier: "P1"
+    access_method: "download"
+    auth: "registration"
+    rate_limit: "N/A"
+    cost_usd_month: 0
+    license: "ICB Terms"
+    commercial_use: false
+    attribution_required: true
+    update_cadence: "versioned releases"
+    reliability_score: 0.95
+    state_media_flag: false
+    indicators_fed: ["historical_crisis_features"]
+    last_verified: "2024-01-15"
+    status: "BLOCKED"
+    reason: "Phase 1+"
+
+  - id: frus
+    name: "Foreign Relations of the United States (FRUS)"
+    category: "historical_analogues"
+    tier: "P1"
+    access_method: "web_api"
+    auth: "none"
+    rate_limit: "respectful"
+    cost_usd_month: 0
+    license: "Public Domain (US Government)"
+    commercial_use: true
+    attribution_required: true
+    update_cadence: "historical"
+    reliability_score: 0.9
+    state_media_flag: false
+    indicators_fed: ["historical_crisis_features"]
+    last_verified: "2024-01-15"
+    status: "BLOCKED"
+    reason: "Phase 1+"
+
+# Registry metadata
+registry_version: "0.1.0"
+last_updated: "2024-01-15"
+non_commercial_mode: true
+notes: |
+  Phase 0 MVP sources (ACTIVE): gdelt_events, bbc_rss, aljazeera_rss, dw_rss, iaea_rss, cisa_kev, fred
+  All other sources are BLOCKED for Phase 0 and will be enabled in Phase 1+.
+  Non-commercial mode enabled: sources with commercial_use: false are allowed.
+  CI gate will fail build if commercial_use: false source is enabled in commercial config.

@@ -1,0 +1,119 @@
+# DEFCON ATLAS — NERI Indicator Weights
+# Version: 0.1.0
+# Last Updated: 2024-01-15
+# Phase 0 Baseline Weights (sum = 1.0)
+# Weights are normalized indicator contributions to NERI (0-100)
+
+weights:
+  nuclear_rhetoric: 0.15
+    # Nuclear threats, rhetoric escalation, declaratory policy shifts
+    # Sources: GDELT, BBC, Al Jazeera, DW, IAEA RSS
+    # Direction: positive = higher risk
+
+  doctrine_change: 0.10
+    # Official nuclear doctrine modifications, posture reviews
+    # Sources: IAEA RSS, Arms Control Association (Phase 1+)
+    # Direction: positive = higher risk
+
+  alert_level: 0.15
+    # Nuclear alert status changes, force readiness increases
+    # Sources: GDELT, official ministry feeds (Phase 1+)
+    # Direction: positive = higher risk
+
+  missile_test: 0.10
+    # Ballistic/cruise missile tests by nuclear-armed states
+    # Sources: NGA NAVAREA, FAA NOTAM, USGS seismic (Phase 1+)
+    # Direction: positive = higher risk
+
+  treaty_status: 0.10
+    # Treaty withdrawals, violations, verification failures
+    # Sources: IAEA RSS, UNODA, Arms Control Association (Phase 1+)
+    # Direction: negative = higher risk (inverted in computation)
+
+  mobilization: 0.10
+    # Military mobilization, reserve call-ups, force deployments
+    # Sources: GDELT, ACLED (Phase 1+)
+    # Direction: positive = higher risk
+
+  direct_clash: 0.10
+    # Direct kinetic engagement between nuclear-armed states
+    # Sources: GDELT, ACLED, UCDP (Phase 1+)
+    # Direction: positive = higher risk
+
+  proxy_war: 0.10
+    # Proxy conflicts involving nuclear state partners
+    # Sources: GDELT, ACLED, ReliefWeb (Phase 1+)
+    # Direction: positive = higher risk
+
+  sanctions_intensity: 0.05
+    # Sanctions escalation, financial warfare, trade disruption
+    # Sources: FRED, OFAC, EU, UK OFSI, UN (Phase 1+)
+    # Direction: positive = higher risk
+
+  cyber_ci: 0.05
+    # Cyber operations on critical/command infrastructure
+    # Sources: CISA KEV, NVD, MITRE, IODA (Phase 1+)
+    # Direction: positive = higher risk
+
+# Normalization config
+normalization:
+  method: "minmax_rolling"
+  window_days: 365
+  clip_outliers: true
+  outlier_iqr_multiplier: 3.0
+
+# Direction mapping (1 = higher value = higher risk, -1 = higher value = lower risk)
+direction:
+  nuclear_rhetoric: 1
+  doctrine_change: 1
+  alert_level: 1
+  missile_test: 1
+  treaty_status: -1
+  mobilization: 1
+  direct_clash: 1
+  proxy_war: 1
+  sanctions_intensity: 1
+  cyber_ci: 1
+
+# Probability band mapping (T1/T2/T3 targets)
+probability_bands:
+  horizons:
+    - id: "30d"
+      label: "30 Days"
+      target_tier: "T1"
+      description: "Crisis escalation onset"
+    - id: "1y"
+      label: "1 Year"
+      target_tier: "T2"
+      description: "High-severity crisis markers"
+    - id: "5y"
+      label: "5 Years"
+      target_tier: "T3"
+      description: "Nuclear weapon use in conflict"
+
+  # Baseline priors (updated via calibration)
+  priors:
+    "30d":
+      low: 0.001
+      median: 0.005
+      high: 0.02
+    "1y":
+      low: 0.005
+      median: 0.02
+      high: 0.08
+    "5y":
+      low: 0.01
+      median: 0.05
+      high: 0.15
+
+# Model version tracking
+model:
+  version: "v0.1.0-baseline"
+  type: "weighted_composite_baseline"
+  last_retrain: "2024-01-15"
+  calibration_status: "not_calibrated"
+  notes: |
+    Phase 0 baseline: simple weighted composite of normalized indicators.
+    No ML model yet — Phase 3 introduces Bayesian hierarchical and boosted models.
+    Weights sum to 1.0 and are applied to normalized [0,1] indicator values.
+    NERI = 100 * sum(weight_i * normalized_indicator_i)
